@@ -353,14 +353,16 @@ async function live(){
  const close=()=>{if(closed)return;closed=true;liveOpen=false;restore();try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}ov.remove();};
  cl.addEventListener('click',close);
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});}
- catch(e){close();document.getElementById('scanCam').click();return;}
+ catch(e){st.textContent='';hint.textContent='الكاميرا المباشرة مش متاحة. اضغط الزرار وصوّر سطر الرقم.';const pb=document.createElement('label');pb.setAttribute('for','scanCam');pb.textContent='صوّر الكود';pb.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:200px;text-align:center;padding:16px 26px;border-radius:14px;background:#fff;color:#ba1727;font-size:18px;font-weight:800';pb.addEventListener('click',()=>{setTimeout(close,300);});box.style.display='none';ov.appendChild(pb);return;}
  if(closed){try{stream.getTracks().forEach(t=>t.stop());}catch(e){}return;}
  vid.srcObject=stream;try{await vid.play();}catch(e){}
  try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities&&tr.getCapabilities();if(cp&&cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e){}
- let w1;try{w1=await getWorker();}catch(e){if(!closed){st.textContent='مقدرتش أحمّل محرك القراءة. اتأكد إن النت شغال.';}return;}
+ let w1;try{w1=await getWorker();}catch(e){if(!closed){st.textContent='مقدرتش أحمّل محرك القراءة. اتأكد إن النت شغال وأغلق وجرّب تاني.';}return;}
  if(closed)return;
  await setDigits(w1);
  const models=window.__ttModels?window.__ttModels():new Set();
+ if(!models.size){st.textContent='ارفع شيت الأسعار الأول وبعدين اعمل مسح.';return;}
+ const tStart=Date.now();const tick=setInterval(()=>{if(closed||fin){clearInterval(tick);return;}const s=Math.round((Date.now()-tStart)/1000);st.textContent=s>20?'لسه بدور… قرّب الكاميرا من الرقم وثبّت إيدك':'جاري قراءة الرقم…';},1500);
  let best=null,fin=false,k=0;const angs=[90,270,0,96,264,84,276,102,258,78,282,180,108,252];
  const grab=(ang)=>{const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw||!vh)return null;const W=ov.clientWidth,H=ov.clientHeight,sc=Math.max(W/vw,H/vh),ox=(vw*sc-W)/2,oy=(vh*sc-H)/2;
   const bx=(W*(1-BW)/2+ox)/sc,by=(H*(1-BH)/2+oy)/sc,bw=W*BW/sc,bh=H*BH/sc,f=Math.min(3,900/Math.max(bw,bh)),cw=Math.round(bw*f),ch=Math.round(bh*f);
