@@ -268,9 +268,9 @@ function loadScript(u){return new Promise((ok,no)=>{if(window.Tesseract)return o
 async function makeWorker(){await loadScript(OCR_JS);const w=await window.Tesseract.createWorker('eng',1,{langPath:LANG_PATH});await w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});return w;}
 let worker2P=null;
 async function getWorker(){if(workerP)return workerP;workerP=makeWorker();workerP.catch(()=>{workerP=null;});return workerP;}
-function getWorker2(){if(worker2P)return worker2P;if(!((navigator.hardwareConcurrency||2)>=4))return Promise.resolve(null);worker2P=makeWorker().catch(()=>null);return worker2P;}
+function getWorker2(){if(worker2P)return worker2P;if(!((navigator.hardwareConcurrency||2)>=6))return Promise.resolve(null);worker2P=makeWorker().catch(()=>null);return worker2P;}
 const HC=navigator.hardwareConcurrency||2;let worker3P=null;
-function getWorker3(){if(worker3P)return worker3P;if(HC<6)return Promise.resolve(null);worker3P=makeWorker().catch(()=>null);return worker3P;}
+function getWorker3(){if(worker3P)return worker3P;return Promise.resolve(null);worker3P=makeWorker().catch(()=>null);return worker3P;}
 setTimeout(function(){getWorker().then(()=>{getWorker2();getWorker3();}).catch(()=>{});},0);
 function loadImg(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);ok(i)};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};i.src=u;});}
 async function bitmapOf(f){try{const b=await createImageBitmap(f);return {src:b,w:b.width,h:b.height};}catch(e){const i=await loadImg(f);return {src:i,w:i.naturalWidth,h:i.naturalHeight};}}
@@ -341,14 +341,14 @@ async function live(){
  let stream=null,closed=false;
  const ov=document.createElement('div');ov.setAttribute('dir','rtl');ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;font-family:inherit;overflow:hidden';
  const vid=document.createElement('video');vid.setAttribute('playsinline','');vid.muted=true;vid.autoplay=true;vid.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
- const BW=0.70,BH=0.16;
+ const BW=0.70,BH=0.12;
  const box=document.createElement('div');box.style.cssText='position:absolute;left:'+((1-BW)/2*100)+'%;top:'+((1-BH)/2*100)+'%;width:'+(BW*100)+'%;height:'+(BH*100)+'%;border:3px solid #ba1727;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);pointer-events:none';
  const hint=document.createElement('div');hint.style.cssText='position:absolute;left:0;right:0;top:0;padding:18px 16px;text-align:center;color:#fff;font-size:15px;font-weight:700;line-height:1.6;background:linear-gradient(#000a,#0000)';hint.textContent='وجّه الإطار على الرقم من أوله لحد TM1 (زي 26000055TM1)';
  const st=document.createElement('div');st.style.cssText='position:absolute;left:0;right:0;bottom:92px;text-align:center;color:#fff;font-size:15px;font-weight:700';st.textContent='جاري التحضير…';
  const cl=document.createElement('button');cl.type='button';cl.textContent='إغلاق';cl.style.cssText='position:absolute;bottom:26px;left:50%;transform:translateX(-50%);min-width:140px;padding:13px 22px;border:0;border-radius:14px;background:#ba1727;color:#fff;font:inherit;font-size:16px;font-weight:800';
  ov.append(vid,box,hint,st,cl);document.body.appendChild(ov);
  const digiW=[];
- const setDigits=async w=>{try{await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'7'});digiW.push(w);}catch(e){}};
+ const setDigits=async w=>{try{await w.setParameters({tessedit_char_whitelist:'0123456789',tessedit_pageseg_mode:'11'});digiW.push(w);}catch(e){}};
  const restore=()=>{for(const w of digiW){try{w.setParameters({tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',tessedit_pageseg_mode:'11'});}catch(e){}}};
  const close=()=>{if(closed)return;closed=true;liveOpen=false;restore();try{stream&&stream.getTracks().forEach(t=>t.stop());}catch(e){}ov.remove();};
  cl.addEventListener('click',close);
@@ -363,10 +363,10 @@ async function live(){
  const models=window.__ttModels?window.__ttModels():new Set();
  if(!models.size){st.textContent='ارفع شيت الأسعار الأول وبعدين اعمل مسح.';return;}
  const tStart=Date.now();const tick=setInterval(()=>{if(closed||fin){clearInterval(tick);return;}const s=Math.round((Date.now()-tStart)/1000);st.textContent=s>20?'لسه بدور… قرّب الكاميرا من الرقم وثبّت إيدك':'جاري قراءة الرقم…';},1500);
- let best=null,fin=false,k=0;const angs=[0,90,270,6,354,96,264,84,276,12,348,102,258,78,282,180];const score={};{let la=NaN;try{la=parseInt(localStorage.getItem('ttAng'));}catch(e){}if(!isNaN(la)){score[la]=6;if(angs.indexOf(la)<0)angs.push(la);}}
+ let best=null,fin=false,k=0;const angs=[0,6,354,12,348,90,270];const score={0:3};{let la=NaN;try{la=parseInt(localStorage.getItem('ttAng'));}catch(e){}if(!isNaN(la)){score[la]=6;if(angs.indexOf(la)<0)angs.push(la);}}
  const pick=()=>{k++;if(k%3!==0){let b=0,ba=null;for(const a of angs){if((score[a]||0)>b){b=score[a];ba=a;}}if(ba!==null)return ba;}return angs[k%angs.length];};
  const grab=(ang)=>{const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw||!vh)return null;const W=ov.clientWidth,H=ov.clientHeight,sc=Math.max(W/vw,H/vh),ox=(vw*sc-W)/2,oy=(vh*sc-H)/2;
-  const bx=(W*(1-BW)/2+ox)/sc,by=(H*(1-BH)/2+oy)/sc,bw=W*BW/sc,bh=H*BH/sc,f=Math.min(2.2,(k%2?1100:760)/Math.max(bw,bh)),cw=Math.round(bw*f),ch=Math.round(bh*f);
+  const bx=(W*(1-BW)/2+ox)/sc,by=(H*(1-BH)/2+oy)/sc,bw=W*BW/sc,bh=H*BH/sc,f=Math.min(1.5,(k%3===2?800:600)/Math.max(bw,bh)),cw=Math.round(bw*f),ch=Math.round(bh*f);
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(vid,bx,by,bw,bh,0,0,cw,ch);
   const d=x.getImageData(0,0,cw,ch),p=d.data,hist=new Uint32Array(256);for(let i=0;i<p.length;i+=4){const g=(p[i]*299+p[i+1]*587+p[i+2]*114)/1000|0;p[i]=p[i+1]=p[i+2]=g;hist[g]++;}
   const n=cw*ch;let lo=0,hi=255,a=0;while(lo<255&&(a+=hist[lo])<n*0.02)lo++;a=0;while(hi>0&&(a+=hist[hi])<n*0.02)hi--;if(hi<=lo+10){lo=0;hi=255;}const s=255/(hi-lo);for(let i=0;i<p.length;i+=4){const v=Math.max(0,Math.min(255,((p[i]-lo)*s)|0));p[i]=p[i+1]=p[i+2]=v;}x.putImageData(d,0,0);
