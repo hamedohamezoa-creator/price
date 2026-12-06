@@ -388,4 +388,73 @@ for(const id of ['scanCam','scanPick'])document.getElementById(id).addEventListe
 }
 
 window.JSZip=window.JSZip||run0(window,document);globalThis.ZXing=globalThis.ZXing||run2(window,document);run1(window,document);run3(window,document);
+</script><script>
+(function () {
+  try {
+    if (window.__ttCamFix) return;
+    window.__ttCamFix = 1;
+    var KEY = 'الكاميرا المباشرة مش متاحة';
+    var lastErr = '';
+    try {
+      var md = navigator.mediaDevices;
+      if (md && md.getUserMedia && !md.__ttWrapped) {
+        var orig = md.getUserMedia.bind(md);
+        md.getUserMedia = function (c) {
+          return orig(c).then(function (s) { return s; }, function (e) {
+            try { lastErr = (e && e.name) || 'err'; } catch (x) { }
+            throw e;
+          });
+        };
+        md.__ttWrapped = 1;
+      }
+    } catch (e) { }
+    var UA = navigator.userAgent || '';
+    var IN_APP = /WhatsApp|FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger|Snapchat|Telegram/i.test(UA);
+    function msg() {
+      if (IN_APP) return 'الصفحة مفتوحة جوه واتساب، والكاميرا مش مسموحة هنا. اضغط ⋮ فوق يمين واختار «فتح في كروم»، وبعدين اضغط «حاول تاني».';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return 'المتصفح ده مش بيفتح الكاميرا. افتح الصفحة في كروم، وبعدين «حاول تاني».';
+      if (lastErr === 'NotAllowedError' || lastErr === 'SecurityError') return 'الكاميرا مقفولة للصفحة دي. اضغط علامة القفل (أو ⋮ ← إعدادات الموقع ← الأذونات) ← الكاميرا ← سماح، وبعدين «حاول تاني».';
+      if (lastErr === 'NotReadableError' || lastErr === 'TrackStartError' || lastErr === 'AbortError') return 'الكاميرا مشغولة في تطبيق تاني. اقفله واضغط «حاول تاني».';
+      if (lastErr === 'NotFoundError' || lastErr === 'OverconstrainedError') return 'مش لاقي كاميرا على الجهاز. استخدم «صوّر الكود».';
+      return 'الكاميرا مش متاحة دلوقتي. اضغط «حاول تاني»، أو صوّر سطر الرقم.';
+    }
+    function findHint() {
+      var d = document.querySelectorAll('div'), i;
+      for (i = 0; i < d.length; i++) {
+        if (d[i].children.length === 0 && (d[i].textContent || '').indexOf(KEY) >= 0) return d[i];
+      }
+      return null;
+    }
+    function enhance() {
+      var t = findHint();
+      if (!t) return;
+      var want = msg();
+      if (t.textContent !== want) t.textContent = want;
+      var ov = t.parentNode;
+      if (!ov || ov.getAttribute('data-ttcam2')) return;
+      ov.setAttribute('data-ttcam2', '1');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = 'حاول تاني';
+      b.style.cssText = 'position:absolute;bottom:88px;left:50%;transform:translateX(-50%);min-width:150px;padding:13px 22px;border:0;border-radius:14px;background:#fff;color:#ba1727;font:inherit;font-size:16px;font-weight:800';
+      b.addEventListener('click', function () {
+        var bs = ov.querySelectorAll('button'), j;
+        for (j = 0; j < bs.length; j++) {
+          if ((bs[j].textContent || '').trim() === 'إغلاق') { bs[j].click(); break; }
+        }
+        setTimeout(function () {
+          var l = document.getElementById('scanCamLabel');
+          if (l) l.click();
+        }, 150);
+      });
+      ov.appendChild(b);
+    }
+    function tick() {
+      try { if ((document.body.textContent || '').indexOf(KEY) >= 0) enhance(); } catch (e) { }
+    }
+    if (document.body) { tick(); setInterval(tick, 600); }
+    else document.addEventListener('DOMContentLoaded', function () { tick(); setInterval(tick, 600); });
+  } catch (e) { }
+})();
+
 </script></body></html>
