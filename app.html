@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town Team Price Checker</title><style>
+<html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Town Team Price Checker</title><meta name="theme-color" content="#141519"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="تاون تيم"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png"><link rel="apple-touch-icon" href="./apple-touch-icon-180.png"><style>
 :root{--red:#ba1727;--red-dark:#9d0d1e;--ink:#18191d;--soft:#f3f3f5;--muted:#72737b;--border:#e4e4e9}
 *{box-sizing:border-box}:root{scroll-behavior:smooth}.ohbody{margin:0;background:#f4f4f6;color:#111217;font-family:Tahoma,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}button,input,select{font-family:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f2a0a8;outline-offset:2px}
 .hero{height:225px;position:relative;overflow:hidden;background:linear-gradient(126deg,#141519,#28292f 55%,#131418);display:flex;justify-content:flex-start;align-items:center;flex-direction:column;padding:46px 15px 0}
@@ -457,4 +457,79 @@ window.JSZip=window.JSZip||run0(window,document);globalThis.ZXing=globalThis.ZXi
   } catch (e) { }
 })();
 
-</script></body></html>
+</script>
+<div id="ttInst" dir="rtl" hidden>
+  <style>
+    #ttInst{position:fixed;inset-inline:0;bottom:0;z-index:9000;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:#141519;box-shadow:0 -6px 22px #0004;font-family:Tahoma,"Segoe UI",Arial,sans-serif}
+    #ttInst .ttIn{display:flex;align-items:center;gap:10px;max-width:570px;margin:0 auto}
+    #ttInst .ttTx{flex:1 1 auto;min-width:0;color:#fff;line-height:1.45}
+    #ttInst .ttTx b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #ttInst .ttTx span{display:block;font-size:11.5px;color:#c9cad1;margin-top:2px;line-height:1.4}
+    #ttInst button{font-family:inherit;cursor:pointer;border:0}
+    #ttInst .ttGo{flex:0 0 auto;background:#ba1727;color:#fff;font-size:14px;font-weight:800;padding:11px 16px;border-radius:12px}
+    #ttInst .ttGo:active{background:#9d0d1e}
+    #ttInst .ttNo{flex:0 0 auto;background:transparent;color:#9a9ba4;font-size:22px;line-height:1;padding:6px 4px 10px}
+  </style>
+  <div class="ttIn">
+    <div class="ttTx"><b id="ttInstT">ثبّت الصفحة كتطبيق</b><span id="ttInstS">تفتح من غير شريط المتصفح</span></div>
+    <button type="button" class="ttGo" id="ttInstGo">ثبّت</button>
+    <button type="button" class="ttNo" id="ttInstNo" aria-label="إغلاق">&#215;</button>
+  </div>
+</div>
+<script>
+(function () {
+  try {
+    var KEY = 'tt_inst_hide';
+    var bar = document.getElementById('ttInst');
+    if (!bar) return;
+    var sub = document.getElementById('ttInstS'), go = document.getElementById('ttInstGo'), no = document.getElementById('ttInstNo');
+    var deferred = null, mode = '';
+
+    function isStandalone() {
+      try { if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true; } catch (e) { }
+      return !!navigator.standalone;
+    }
+    function isHidden() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+    function show(m) {
+      if (isStandalone() || isHidden()) return;
+      mode = m;
+      if (m === 'prompt') {
+        sub.textContent = 'أيقونة على شاشتك وتفتح من غير شريط المتصفح';
+        go.textContent = 'ثبّت';
+      } else {
+        sub.textContent = 'من قائمة كروم (⋮) اختار «إضافة إلى الشاشة الرئيسية»';
+        go.textContent = 'تمام';
+      }
+      bar.hidden = false;
+      try { document.body.style.paddingBottom = '84px'; } catch (e) { }
+    }
+    function hide(remember) {
+      bar.hidden = true;
+      try { document.body.style.paddingBottom = ''; } catch (e) { }
+      if (remember) { try { localStorage.setItem(KEY, '1'); } catch (e) { } }
+    }
+    function touch() {
+      try { return (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window); } catch (e) { return false; }
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      try { e.preventDefault(); } catch (x) { }
+      deferred = e;
+      show('prompt');
+    });
+    window.addEventListener('appinstalled', function () { hide(true); });
+
+    go.addEventListener('click', function () {
+      if (mode === 'prompt' && deferred) {
+        var p = deferred; deferred = null;
+        try { p.prompt(); } catch (e) { }
+        hide(true);
+      } else { hide(true); }
+    });
+    no.addEventListener('click', function () { hide(true); });
+
+    setTimeout(function () { if (!deferred && touch()) show('info'); }, 3500);
+  } catch (e) { }
+})();
+</script>
+</body></html>

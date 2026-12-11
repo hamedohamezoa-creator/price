@@ -1,7 +1,8 @@
 /* Town Team price checker - offline support */
 var CACHE = 'tt-price-v4';
 var CDN = 'https://cdn.jsdelivr.net/npm/';
-var SHELL = ['./', './index.html', './1-index.html'];
+var SHELL = ['./', './index.html', './app.html', './1-index.html',
+  './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon-180.png'];
 var ENGINE = [
   CDN + 'tesseract.js@5.1.1/dist/tesseract.min.js',
   CDN + 'tesseract.js@5.1.1/dist/worker.min.js',
